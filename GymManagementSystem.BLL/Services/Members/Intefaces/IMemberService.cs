@@ -12,5 +12,5 @@ public interface IMemberService
     public Task<Result<HealthRecordViewModel?>> GetHealthRecordAsync(int? Id);
     public Task<Result<MemberToUpdateViewModel?>> GetMemberToUpdateAsync(int? Id);
     public Task<Result> UpdateMemberAsync(MemberToUpdateViewModel model);
-    public Task<bool> DeleteMemberAsync(int? Id);
+    public Task<Result> DeleteMemberAsync(int? Id);
 }

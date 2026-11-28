@@ -128,26 +128,24 @@ public class MembersController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Delete(int? Id)
+    public IActionResult Delete(int? Id)
     {
         return View(Id);
     }
-    [HttpPost]
-    public async Task<IActionResult> DeleteConfirmed(int? Id)
-    {
-        var result = await _memberService.DeleteMemberAsync(Id);
 
-        if (result)
+    [HttpPost]
+    public async Task<IActionResult> DeleteConfirmed(int? id)
+    {
+        var result = await _memberService.DeleteMemberAsync(id);
+
+        if (result.Success)
         {
-            TempData["SuccessMessage"] = "Member Deleted Successfuly";
+            TempData["SuccessMessage"] = "Member Deleted Successfully";
             return RedirectToAction(nameof(Index));
         }
-        else
-        {
-            TempData["ErrorMessage"] = "Member Delete Failed";
 
-            return View(nameof(Delete), Id);
-        }
+        TempData["ErrorMessage"] = result.Error ?? "Member Delete Failed";
 
+        return View(nameof(Delete), id);
     }
 }

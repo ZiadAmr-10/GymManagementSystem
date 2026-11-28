@@ -209,25 +209,30 @@ public class MemberService : IMemberService
         }
     }
 
-    public async Task<bool> DeleteMemberAsync(int? Id)
+    public async Task<Result> DeleteMemberAsync(int? Id)
     {
         try
         {
             if (Id is null || Id <= 0)
-                return false;
+                return Result.Fail("Invalid Id");
 
             var member = await _unitOfWork.memberRepository.GetByIdAsync(Id.Value);
+
             if (member is null)
-                return false;
+                return Result.NotFound("Member Not Found");
 
-            await _unitOfWork.memberRepository.DeleteAsync(member) ;
-            return await _unitOfWork.SaveChangesAsync() > 0;
+            await _unitOfWork.memberRepository.DeleteAsync(member);
+
+            var result = await _unitOfWork.SaveChangesAsync() > 0;
+
+            if (result)
+                return Result.OK();
+
+            return Result.Fail("Failed to delete member");
         }
-
         catch
         {
-            return false;
+            return Result.Fail("Internal Server Error");
         }
-
     }
 }
