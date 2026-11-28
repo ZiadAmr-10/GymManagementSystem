@@ -111,24 +111,31 @@ public class MemberService : IMemberService
         }
     }
 
-    public async Task<HealthRecordViewModel?> GetHealthRecordAsync(int? Id)
+    public async Task<Result<HealthRecordViewModel?>> GetHealthRecordAsync(int? Id)
     {
-        if (Id is null || Id <= 0)
-            return null;
-
-        var healthRecord = await _unitOfWork.healthRecordRepository.GetHealthRecordAsync(Id);
-
-        if (healthRecord is null)
-            return null;
-
-        return new HealthRecordViewModel()
+        try
         {
-            Height = healthRecord.Height,
-            Weight = healthRecord.Weight,
-            BloodType = healthRecord.BloodType,
-            Note = healthRecord.Note,
-        };
+            if (Id is null || Id <= 0)
+                return Result<HealthRecordViewModel?>.Fail("Invalid Id");
 
+            var healthRecord = await _unitOfWork.healthRecordRepository.GetHealthRecordAsync(Id.Value);
+
+            if (healthRecord is null)
+                return Result<HealthRecordViewModel?>.NotFound("Health Record Not Found");
+
+            var mappedHealthRecord = new HealthRecordViewModel()
+            {
+                Height = healthRecord.Height,
+                Weight = healthRecord.Weight,
+                BloodType = healthRecord.BloodType,
+                Note = healthRecord.Note,
+            };
+            return Result<HealthRecordViewModel?>.OK(mappedHealthRecord);
+        }
+        catch
+        {
+            return Result<HealthRecordViewModel?>.Fail("Internal Server Error");
+        }
     }
 
     public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int? Id)

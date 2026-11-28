@@ -78,14 +78,15 @@ public class MembersController : Controller
 
     public async Task<IActionResult> HealthRecordDetails(int? id)
     {
-        var model = await _memberService.GetHealthRecordAsync(id);
-        if (model == null)
+        var result = await _memberService.GetHealthRecordAsync(id);
+
+        if (!result.Success || result.Value is null)
         {
-            TempData["ErrorMessage"] = "Health Record Not Found";
+            TempData["ErrorMessage"] = result.Error;
             return RedirectToAction(nameof(Index));
         }
 
-        return View(model);
+        return View(result.Value);
     }
     [HttpGet]
     public async Task<IActionResult> EditMember(int? id)
