@@ -138,53 +138,74 @@ public class MemberService : IMemberService
         }
     }
 
-    public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int? Id)
+    public async Task<Result<MemberToUpdateViewModel?>> GetMemberToUpdateAsync(int? Id)
     {
-        if (Id is null || Id <= 0)
-            return null;
-
-        var member = await _unitOfWork.memberRepository.GetByIdAsync(Id.Value);
-        if (member is null)
-            return null;
-
-        var model = new MemberToUpdateViewModel()
+        try
         {
-            Id = member.Id,
-            Name = member.Name,
-            Email = member.Email,
-            Phone = member.Phone,
-            BuildingNumber = member.Address?.BuildingNumber ?? 0,
-            Street = member.Address?.Street ?? "Not Found",
-            City = member.Address?.City ?? "Not Found",
-        };
+            if (Id is null || Id <= 0)
+                return Result<MemberToUpdateViewModel?>.Fail("Invalid Id");
 
-        return model;
+            var member = await _unitOfWork.memberRepository.GetByIdAsync(Id.Value);
+
+            if (member is null)
+                return Result<MemberToUpdateViewModel?>.NotFound("Member Not Found");
+
+            var model = new MemberToUpdateViewModel()
+            {
+                Id = member.Id,
+                Name = member.Name,
+                Email = member.Email,
+                Phone = member.Phone,
+                BuildingNumber = member.Address?.BuildingNumber ?? 0,
+                Street = member.Address?.Street ?? "Not Found",
+                City = member.Address?.City ?? "Not Found",
+                Photo = string.IsNullOrWhiteSpace(member.Photo) ? "default.png" : member.Photo
+            };
+
+            return Result<MemberToUpdateViewModel?>.OK(model);
+        }
+        catch
+        {
+            return Result<MemberToUpdateViewModel?>.Fail("Internal Server Error");
+        }
     }
 
-    public async Task<bool> UpdateMemberAsync(MemberToUpdateViewModel model)
+    public async Task<Result> UpdateMemberAsync(MemberToUpdateViewModel model)
     {
         try
         {
             if (model == null)
-                return false;
+                return Result.Fail("Invalid Model");
+
+            if (model.Id <= 0)
+                return Result.Fail("Invalid Id");
 
             var member = await _unitOfWork.memberRepository.GetByIdAsync(model.Id);
 
             if (member is null)
-                return false;
+                return Result.NotFound("Member Not Found");
 
             member.Email = model.Email;
             member.Phone = model.Phone;
+
+            member.Address ??= new Address(); // Create a new Address if none exists.
+
             member.Address.BuildingNumber = model.BuildingNumber;
             member.Address.Street = model.Street;
             member.Address.City = model.City;
 
-            await _unitOfWork.memberRepository.UpdateAsync(member) ;
-            return await _unitOfWork.SaveChangesAsync() > 0;
+            await _unitOfWork.memberRepository.UpdateAsync(member);
+
+            var result = await _unitOfWork.SaveChangesAsync() > 0;
+
+            if (result)
+                return Result.OK();
+
+            return Result.Fail("Failed to update member");
         }
-        catch (Exception ex)
+        catch
         {
-            return false;
+            return Result.Fail("Internal Server Error");
         }
     }
 

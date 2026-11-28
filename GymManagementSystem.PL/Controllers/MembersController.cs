@@ -91,22 +91,22 @@ public class MembersController : Controller
     [HttpGet]
     public async Task<IActionResult> EditMember(int? id)
     {
-        var member = await _memberService.GetMemberToUpdateAsync(id);
-        if (member == null)
+        var result = await _memberService.GetMemberToUpdateAsync(id);
+
+        if (!result.Success || result.Value is null)
         {
-            TempData["ErrorMessage"] = "Member Not Found";
+            TempData["ErrorMessage"] = result.Error ?? "Member Not Found";
             return RedirectToAction(nameof(Index));
         }
-        else
-        {
-            return View(member);
-        }
+
+        return View(result.Value);
     }
 
     [HttpPost]
     public async Task<IActionResult> EditMember(MemberToUpdateViewModel model)
     {
         var validationResult = await _updateValidator.ValidateAsync(model);
+
         foreach (var error in validationResult.Errors)
         {
             ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
@@ -117,17 +117,14 @@ public class MembersController : Controller
 
         var result = await _memberService.UpdateMemberAsync(model);
 
-        if (result)
+        if (result.Success)
         {
-            TempData["SuccessMessage"] = "Member Updated Successfuly";
+            TempData["SuccessMessage"] = "Member Updated Successfully";
             return RedirectToAction(nameof(Index));
         }
-        else
-        {
-            TempData["ErrorMessage"] = "Fauiler Update";
-            return View(model);
-        }
 
+        TempData["ErrorMessage"] = result.Error ?? "Failed to update member";
+        return View(nameof(EditMember), model);
     }
 
     [HttpGet]
