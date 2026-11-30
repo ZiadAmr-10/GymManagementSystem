@@ -1,20 +1,23 @@
+using FluentValidation;
 using GymManagementSystem.BLL.Services.Members.Classes;
 using GymManagementSystem.BLL.Services.Members.Intefaces;
+using GymManagementSystem.BLL.Services.Members.MemberValidations;
+using GymManagementSystem.BLL.Services.MemberShips.Classes;
+using GymManagementSystem.BLL.Services.MemberShips.Interfaces;
+using GymManagementSystem.BLL.Services.MemberShips.Mapping;
+using GymManagementSystem.BLL.Services.Plans.Classes;
+using GymManagementSystem.BLL.Services.Plans.Interfaces;
+using GymManagementSystem.BLL.Services.Sessions.Classes;
+using GymManagementSystem.BLL.Services.Sessions.Interfaces;
+using GymManagementSystem.BLL.Services.Sessions.Mapping;
+using GymManagementSystem.BLL.Services.Sessions.SessionValidations;
+using GymManagementSystem.BLL.Services.Trainers.Classes;
+using GymManagementSystem.BLL.Services.Trainers.Interface;
+using GymManagementSystem.BLL.Services.Trainers.TrainerValidations;
 using GymManagementSystem.DAL.Data.Context;
 using GymManagementSystem.DAL.Repositories.Classes;
 using GymManagementSystem.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using FluentValidation;
-using GymManagementSystem.BLL.Services.Members.MemberValidations;
-using GymManagementSystem.BLL.Services.Trainers.Interface;
-using GymManagementSystem.BLL.Services.Trainers.Classes;
-using GymManagementSystem.BLL.Services.Trainers.TrainerValidations;
-using GymManagementSystem.BLL.Services.Plans.Classes;
-using GymManagementSystem.BLL.Services.Plans.Interfaces;
-using GymManagementSystem.BLL.Services.Sessions.Interfaces;
-using GymManagementSystem.BLL.Services.Sessions.Classes;
-using GymManagementSystem.BLL.Services.Sessions.Mapping;
-using GymManagementSystem.BLL.Services.Sessions.SessionValidations;
 namespace GymManagementSystem.PL
 {
     public class Program
@@ -53,11 +56,17 @@ namespace GymManagementSystem.PL
 
             builder.Services.AddScoped<IPlanService, PlanService>();
 
-            builder.Services.AddAutoMapper(x => x.AddProfile(new SessionProfile()));
+            builder.Services.AddAutoMapper(x =>
+            {
+                x.AddProfile(new SessionProfile());
+                x.AddProfile(new MemberShipProfile());
+            });
 
             builder.Services.AddValidatorsFromAssemblyContaining<CreateSessionValidator>();
 
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
 
             var app = builder.Build();
