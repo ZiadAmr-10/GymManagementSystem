@@ -15,13 +15,16 @@ namespace GymManagementSystem.DAL.Repositories.Classes
 
         public ISessionRepository sessionRepository {  get; }
 
-        public UnitOfWork(GymDbContext dbContext,IMemberRepository memberRepository,IHealthRecordRepository healthRecordRepository,IPlanRepository planRepository,ISessionRepository sessionRepository)
+        public IMemberShipRepository memberShipRepository { get; }
+
+        public UnitOfWork(GymDbContext dbContext,IMemberRepository memberRepository,IHealthRecordRepository healthRecordRepository,IPlanRepository planRepository,ISessionRepository sessionRepository, IMemberShipRepository memberShipRepository)
         {
             _dbContext = dbContext;
             this.memberRepository = memberRepository;
             this.healthRecordRepository = healthRecordRepository;
             this.planRepository = planRepository;
             this.sessionRepository = sessionRepository;
+            this.memberShipRepository = memberShipRepository;
         }
 
         private readonly Dictionary<Type, object> Repos = [];

@@ -57,6 +57,8 @@ namespace GymManagementSystem.PL
 
             builder.Services.AddValidatorsFromAssemblyContaining<CreateSessionValidator>();
 
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+
 
             var app = builder.Build();
 
