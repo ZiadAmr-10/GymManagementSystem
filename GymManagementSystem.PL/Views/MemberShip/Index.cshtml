@@ -102,12 +102,15 @@
                                         {
                                             <form method="post" asp-action="Cancel" class="m-0">
                                                 <input type="hidden" name="memberId" value="@item.MemberId" />
-                                                <input type="hidden" name="planId" value="@item.PlanId" />
 
                                                 <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-times"></i> Cancel
                                                 </button>
                                             </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
                                         }
                                     </td>
                                 </tr>
