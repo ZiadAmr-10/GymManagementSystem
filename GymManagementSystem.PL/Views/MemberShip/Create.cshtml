@@ -1,5 +1,4 @@
 ﻿@model CreateMemberShipViewModel
-
 @{
     ViewData["Title"] = "Create Membership";
 }
@@ -13,6 +12,14 @@
                 </div>
 
                 <div class="card-body">
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @TempData["ErrorMessage"]
+                        </div>
+                    }
+
                     <form asp-action="Create" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -42,6 +49,7 @@
                             </a>
                         </div>
                     </form>
+
                 </div>
             </div>
         </div>
