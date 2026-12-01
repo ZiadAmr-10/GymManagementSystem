@@ -23,4 +23,8 @@ public class PlanRepository : Repository<Plan> , IPlanRepository
     {
         return tracking ? await _dbContext.Plans.Include(x => x.MemberShips).FirstOrDefaultAsync(x => x.Id == id) : await _dbContext.Plans.Include(x => x.MemberShips).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
     }
+    public async Task<IEnumerable<Plan>> GetActivePlansAsync()
+    {
+        return await _dbContext.Plans.AsNoTracking().Where(p => p.IsActive).ToListAsync();
+    }
 }

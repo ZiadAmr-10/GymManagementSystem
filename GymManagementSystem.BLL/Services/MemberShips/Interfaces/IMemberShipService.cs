@@ -6,5 +6,8 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Interfaces
     public interface IMemberShipService
     {
         Task<Result<IEnumerable<MemberShipViewModel>>> GetAllMembershipAsync(CancellationToken cancellationToken = default);
+        Task<Result<IEnumerable<MemberSelectViewModel>>> GetMembersForSelectAsync();
+
+        Task<Result<IEnumerable<PlanSelectViewModel>>> GetPlansForSelectAsync();
     }
 }

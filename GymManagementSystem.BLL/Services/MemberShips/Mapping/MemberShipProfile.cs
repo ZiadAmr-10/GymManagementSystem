@@ -12,6 +12,9 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Mapping
                     .ForMember(dest => dest.StartDate,opt => opt.MapFrom(src => src.CreatedAt))
                     .ForMember(dest => dest.MemberName,opt => opt.MapFrom(src => src.Member.Name))
                     .ForMember(dest => dest.PlanName,opt => opt.MapFrom(src => src.Plan.Name));
+
+            CreateMap<Member, MemberSelectViewModel>();
+            CreateMap<Plan, PlanSelectViewModel>();
         }
     }
 }

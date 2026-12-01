@@ -1,6 +1,8 @@
 ﻿using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.MemberShips.Interfaces;
+using GymManagementSystem.BLL.Services.MemberShips.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystem.PL.Controllers
 {
@@ -18,6 +20,20 @@ namespace GymManagementSystem.PL.Controllers
             var result =await _memberShipService.GetAllMembershipAsync(cancellationToken);
 
             return View(result.Success ? result.Value : null);
+        }
+
+
+
+
+
+        private async Task PopulateDropDownAsync()
+        {
+            var membersResult = await _memberShipService.GetMembersForSelectAsync();
+            var plansResult = await _memberShipService.GetPlansForSelectAsync();
+
+            ViewBag.Members = new SelectList(membersResult.Value ?? Enumerable.Empty<MemberSelectViewModel>(),"Id","Name");
+
+            ViewBag.Plans = new SelectList(plansResult.Value ?? Enumerable.Empty<PlanSelectViewModel>(),"Id","Name");
         }
     }
 }
