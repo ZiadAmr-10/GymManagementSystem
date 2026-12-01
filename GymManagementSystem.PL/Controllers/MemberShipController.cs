@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.Services.Members.Intefaces;
+﻿using GymManagementSystem.BLL.Common;
+using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.MemberShips.Interfaces;
 using GymManagementSystem.BLL.Services.MemberShips.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,35 @@ namespace GymManagementSystem.PL.Controllers
             return View(result.Success ? result.Value : null);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            await PopulateDropDownAsync();
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMemberShipViewModel model,CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                await PopulateDropDownAsync();
+                return View(model);
+            }
+
+            var result = await _memberShipService.CreateMemberShipAsync(model, cancellationToken);
+
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] = "Membership Created Successfully";
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["ErrorMessage"] = result.Error ?? "Something went wrong";
+
+            await PopulateDropDownAsync();
+            return View(model);
+        }
 
 
 

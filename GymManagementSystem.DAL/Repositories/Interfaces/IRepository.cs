@@ -1,4 +1,5 @@
 ﻿using GymManagementSystem.DAL.Models;
+using System.Linq.Expressions;
 
 namespace GymManagementSystem.DAL.Repositories.Interfaces;
 
@@ -9,4 +10,5 @@ public interface IRepository<TEntity> where TEntity : BaseEntity, new()  // Requ
     public Task AddAsync(TEntity entity);
     public Task UpdateAsync(TEntity entity);
     public Task DeleteAsync(TEntity entity);
+    public Task<bool> AnyAsync(Expression<Func<TEntity,bool>> expression,CancellationToken cancellationToken = default);
 }

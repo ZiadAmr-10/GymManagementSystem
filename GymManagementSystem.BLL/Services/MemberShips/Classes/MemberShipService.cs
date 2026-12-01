@@ -57,5 +57,48 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Classes
                 return Result<IEnumerable<PlanSelectViewModel>>.Fail("Internal server error");
             }
         }
+       public async Task<Result> CreateMemberShipAsync(CreateMemberShipViewModel model, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var isMemberExists = await _unitOfWork.GetRepository<Member>().AnyAsync(m => m.Id == model.MemberId, cancellationToken);
+                if (!isMemberExists)
+                    return Result.NotFound("Member Not Found");
+
+                var plan = await _unitOfWork.planRepository.GetByIdAsync(model.PlanId);
+
+                if (plan is null)
+                    return Result.NotFound("Plan Not Found");
+
+                if (!plan.IsActive)
+                    return Result.Fail("Plan Is Not Active");
+                var hasActiveMembership = await _unitOfWork.memberShipRepository.AnyAsync(m => m.MemberId == model.MemberId
+                                                                                           && m.EndDate > DateTime.Now
+                                                                                           && m.CreatedAt <= DateTime.Now,
+                                                                                           cancellationToken);
+                if (hasActiveMembership)
+                    return Result.Validation("Member Already Has An Active Membership");
+
+                var entity = _mapper.Map<MemberShip>(model);
+
+                entity.EndDate = entity.CreatedAt.AddDays(plan.DurationDays);
+
+                await _unitOfWork.memberShipRepository.AddAsync(entity);
+
+                var result = await _unitOfWork.SaveChangesAsync();
+
+                if (result > 0)
+                {
+                    return Result.OK();
+                }
+
+                return Result.Fail("Membership Was Not Created");
+            }
+            catch
+            {
+                return Result.Fail("Internal server error");
+            }
+        }
+
     }
 }

@@ -2,6 +2,7 @@
 using GymManagementSystem.DAL.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymManagementSystem.DAL.Repositories.Classes;
 
@@ -39,6 +40,9 @@ public class Repository<TEntity> : IRepository<TEntity> where TEntity : BaseEnti
     public async Task UpdateAsync(TEntity entity)
     {
         _set.Update(entity);
-        
+    }
+    public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression,CancellationToken cancellationToken = default)
+    {
+        return await _set.AnyAsync(expression, cancellationToken);
     }
 }
