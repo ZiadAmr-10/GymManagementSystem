@@ -57,7 +57,7 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Classes
                 return Result<IEnumerable<PlanSelectViewModel>>.Fail("Internal server error");
             }
         }
-       public async Task<Result> CreateMemberShipAsync(CreateMemberShipViewModel model, CancellationToken cancellationToken = default)
+        public async Task<Result> CreateMemberShipAsync(CreateMemberShipViewModel model, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -97,6 +97,25 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Classes
             catch
             {
                 return Result.Fail("Internal server error");
+            }
+        }
+        public async Task<Result> CancelMemberShipAsync(int memberId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var memberShip = await _unitOfWork.memberShipRepository.GetActiveMemberShipByMemberIdAsync(memberId, cancellationToken);
+                if (memberShip == null)
+                    return Result.NotFound("Active Membership Not Found");
+
+                await _unitOfWork.memberShipRepository.DeleteAsync(memberShip);
+                var result = await _unitOfWork.SaveChangesAsync() > 0;
+                if (result)
+                    return Result.OK();
+                return Result.Fail("Failed To delete MemberShip");
+            }
+            catch
+            {
+                return Result.Fail("Internal Server error");
             }
         }
 

@@ -53,6 +53,25 @@ namespace GymManagementSystem.PL.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        public IActionResult Cancel(int memberId)
+        {
+            return View(memberId);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int memberId, CancellationToken cancellationToken)
+        {
+            var result = await _memberShipService.CancelMemberShipAsync(memberId, cancellationToken);
+
+            if (result.Success)
+                TempData["SuccessMessage"] = "Membership Cancelled Successfully";
+            else
+                TempData["ErrorMessage"] = result.Error ?? "Something went wrong";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
 
 
 

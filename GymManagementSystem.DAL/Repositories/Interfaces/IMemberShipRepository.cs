@@ -7,5 +7,6 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
     {
         Task<List<MemberShip>> GetAllMemberShipsWithMembersAndPlansAsync(Expression<Func<MemberShip, bool>>? expression,
         CancellationToken cancellationToken = default);
+        Task<MemberShip?> GetActiveMemberShipByMemberIdAsync(int memberId,CancellationToken cancellationToken = default);
     }
 }

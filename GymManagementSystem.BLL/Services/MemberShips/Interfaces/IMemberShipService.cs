@@ -10,5 +10,6 @@ namespace GymManagementSystem.BLL.Services.MemberShips.Interfaces
 
         Task<Result<IEnumerable<PlanSelectViewModel>>> GetPlansForSelectAsync();
         Task<Result> CreateMemberShipAsync(CreateMemberShipViewModel model,CancellationToken cancellationToken = default);
+        Task<Result> CancelMemberShipAsync(int memberId,CancellationToken cancellationToken = default);
     }
 }

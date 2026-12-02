@@ -100,13 +100,11 @@
                                     <td>
                                         @if (item.Status == "Active")
                                         {
-                                            <form method="post" asp-action="Cancel" class="m-0">
-                                                <input type="hidden" name="memberId" value="@item.MemberId" />
-
-                                                <button type="submit" class="btn btn-sm btn-danger">
-                                                    <i class="fas fa-times"></i> Cancel
-                                                </button>
-                                            </form>
+                                            <a asp-action="Cancel"
+                                               asp-route-memberId="@item.MemberId"
+                                               class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </a>
                                         }
                                         else
                                         {
