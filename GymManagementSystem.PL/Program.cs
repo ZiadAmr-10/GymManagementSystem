@@ -1,4 +1,7 @@
 using FluentValidation;
+using GymManagementSystem.BLL.Services.Booking.Classes;
+using GymManagementSystem.BLL.Services.Booking.Interfaces;
+using GymManagementSystem.BLL.Services.Booking.Mapping;
 using GymManagementSystem.BLL.Services.Members.Classes;
 using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.Members.MemberValidations;
@@ -60,6 +63,7 @@ namespace GymManagementSystem.PL
             {
                 x.AddProfile(new SessionProfile());
                 x.AddProfile(new MemberShipProfile());
+                x.AddProfile(new BookingProfile());
             });
 
             builder.Services.AddValidatorsFromAssemblyContaining<CreateSessionValidator>();
@@ -67,6 +71,8 @@ namespace GymManagementSystem.PL
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
 
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+
+            builder.Services.AddScoped<IBookingService, BookingService>();
 
 
             var app = builder.Build();
