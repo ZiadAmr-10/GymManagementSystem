@@ -17,7 +17,9 @@ namespace GymManagementSystem.DAL.Repositories.Classes
 
         public IMemberShipRepository memberShipRepository { get; }
 
-        public UnitOfWork(GymDbContext dbContext,IMemberRepository memberRepository,IHealthRecordRepository healthRecordRepository,IPlanRepository planRepository,ISessionRepository sessionRepository, IMemberShipRepository memberShipRepository)
+        public IBookingRepository bookingRepository { get; }
+
+        public UnitOfWork(GymDbContext dbContext,IMemberRepository memberRepository,IHealthRecordRepository healthRecordRepository,IPlanRepository planRepository,ISessionRepository sessionRepository, IMemberShipRepository memberShipRepository, IBookingRepository bookingRepository)
         {
             _dbContext = dbContext;
             this.memberRepository = memberRepository;
@@ -25,6 +27,7 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             this.planRepository = planRepository;
             this.sessionRepository = sessionRepository;
             this.memberShipRepository = memberShipRepository;
+            this.bookingRepository = bookingRepository;
         }
 
         private readonly Dictionary<Type, object> Repos = [];

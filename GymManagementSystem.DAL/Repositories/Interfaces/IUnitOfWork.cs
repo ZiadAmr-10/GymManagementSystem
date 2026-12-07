@@ -9,6 +9,7 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
         public IPlanRepository planRepository { get; } 
         public ISessionRepository sessionRepository { get; }
         IMemberShipRepository memberShipRepository { get; }
+        IBookingRepository bookingRepository { get; }
         public IRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity,new();
 
       public Task<int> SaveChangesAsync();

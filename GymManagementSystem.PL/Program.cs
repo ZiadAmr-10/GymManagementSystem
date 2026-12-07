@@ -74,6 +74,8 @@ namespace GymManagementSystem.PL
 
             builder.Services.AddScoped<IBookingService, BookingService>();
 
+            builder.Services.AddScoped<IBookingRepository,BookingRepository>();
+
 
             var app = builder.Build();
 

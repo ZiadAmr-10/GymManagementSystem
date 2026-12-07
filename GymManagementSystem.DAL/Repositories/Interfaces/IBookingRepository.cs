@@ -1,0 +1,10 @@
+﻿using GymManagementSystem.DAL.Models;
+
+namespace GymManagementSystem.DAL.Repositories.Interfaces
+{
+    public interface IBookingRepository : IRepository<MemberSession>
+    {
+        public Task<IEnumerable<MemberSession>> GetMemberSessionsBySessionIdAsync(int sessionId, CancellationToken ct = default);
+        
+    }
+}
