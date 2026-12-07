@@ -1,0 +1,216 @@
+﻿@model IEnumerable<MemberForSessionViewModel>
+
+@{
+    ViewData["Title"] = "Session Members";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var status = ViewBag.SessionStatus as string;
+    var sessionId = Context.Request.Query["sessionId"].ToString();
+
+    var isUpcoming = status == "Upcoming";
+    var isOngoing = status == "Ongoing";
+    var isCompleted = status == "Completed";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                @(isCompleted ? "Session Attendance" : "Session Members")
+            </h2>
+
+            <p class="text-muted mb-0">
+                @(isUpcoming
+                    ? "Manage session bookings and registered members."
+                    : isOngoing
+                        ? "View members registered in this ongoing session."
+                        : "Manage attendance for this completed session.")
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (isUpcoming)
+            {
+                <a asp-controller="Booking"
+                   asp-action="CreateBooking"
+                   asp-route-sessionId="@sessionId"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    New Booking
+                </a>
+            }
+
+            <a asp-controller="Booking"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Schedule
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-people-fill me-2"></i>
+                    Registered Members
+                </h5>
+
+                <span class="badge bg-primary rounded-pill">
+                    @Model.Count() Members
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Member</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Booking Date</th>
+
+                                @if (isUpcoming)
+                                {
+                                    <th class="text-center">Action</th>
+                                }
+                                else if (isCompleted)
+                                {
+                                    <th class="text-center">Attendance</th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var member in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (!string.IsNullOrEmpty(member.Photo))
+                                            {
+                                                <img src="@member.Photo"
+                                                     alt="@member.MemberName"
+                                                     class="rounded-circle"
+                                                     style="width:40px;height:40px;object-fit:cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                                     style="width:40px;height:40px;">
+                                                    <i class="bi bi-person-fill text-secondary"></i>
+                                                </div>
+                                            }
+
+                                            <span class="fw-semibold">@member.MemberName</span>
+                                        </div>
+                                    </td>
+
+                                    <td>@member.Email</td>
+
+                                    <td>@member.Phone</td>
+
+                                    <td>
+                                        @member.BookingDate.ToString("dd MMM yyyy hh:mm tt")
+                                    </td>
+
+                                    @if (isUpcoming)
+                                    {
+                                        <td class="text-center">
+                                            <a asp-controller="Booking"
+                                               asp-action="CancelBooking"
+                                               asp-route-memberId="@member.MemberId"
+                                               asp-route-sessionId="@sessionId"
+                                               class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Cancel
+                                            </a>
+                                        </td>
+                                    }
+                                    else if (isCompleted)
+                                    {
+                                        <td class="text-center">
+                                            @if (member.IsAttended)
+                                            {
+                                                <span class="btn btn-sm btn-success disabled">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Attended
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <form asp-controller="Booking"
+                                                      asp-action="MarkAttendance"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    <input type="hidden"
+                                                           name="memberId"
+                                                           value="@member.MemberId" />
+
+                                                    <input type="hidden"
+                                                           name="sessionId"
+                                                           value="@sessionId" />
+
+                                                    <input type="hidden"
+                                                           name="isAttended"
+                                                           value="true" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-secondary">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Not Attended
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-people text-muted" style="font-size:3rem;"></i>
+
+                    <h5 class="mt-3 fw-semibold">No Members Found</h5>
+
+                    <p class="text-muted mb-0">
+                        @(isUpcoming
+                            ? "No members have booked this session yet."
+                            : "There are no registered members in this session.")
+                    </p>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

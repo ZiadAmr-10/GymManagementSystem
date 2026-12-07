@@ -197,6 +197,7 @@
                                             <a asp-controller="Booking"
                                                asp-action="ViewMembers"
                                                asp-route-sessionId="@session.Id"
+                                               asp-route-status="@session.Status"
                                                class="btn btn-outline btn-sm">
                                                 <i class="bi bi-people me-1"></i>
                                                 View Members
@@ -298,7 +299,18 @@
                                     </div>
                                 </div>
 
-                                @* No actions for Ongoing sessions *@
+                                <div class="card-footer bg-white border-0">
+                                    <div class="d-grid">
+                                        <a asp-controller="Booking"
+                                           asp-action="ViewMembers"
+                                           asp-route-sessionId="@session.Id"
+                                           asp-route-status="@session.Status"
+                                           class="btn btn-outline btn-sm">
+                                            <i class="bi bi-people me-1"></i>
+                                            View Members
+                                        </a>
+                                    </div>
+                                </div>
 
                             </div>
                         </div>
@@ -403,8 +415,9 @@
                                     <div class="card-footer bg-white border-0">
                                         <div class="d-grid">
                                             <a asp-controller="Booking"
-                                               asp-action="ViewAttendance"
+                                               asp-action="ViewMembers"
                                                asp-route-sessionId="@session.Id"
+                                               asp-route-status="@session.Status"
                                                class="btn btn-outline btn-sm">
                                                 <i class="bi bi-clipboard-check me-1"></i>
                                                 View Attendance

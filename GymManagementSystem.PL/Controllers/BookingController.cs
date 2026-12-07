@@ -17,5 +17,18 @@ namespace GymManagementSystem.PL.Controllers
             var result = await _bookingService.GetAllSessionsAsync();
             return View(result.Value);
         }
+        public async Task<IActionResult> ViewMembers(int sessionId, string status)
+        {
+            var result = await _bookingService.GetSessionMembersAsync(sessionId);
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.SessionStatus = status;
+
+            return View(result.Value);
+        }
     }
 }
