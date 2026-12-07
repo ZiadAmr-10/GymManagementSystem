@@ -72,5 +72,39 @@ namespace GymManagementSystem.PL.Controllers
                 status = "Upcoming"
             });
         }
+
+        [HttpGet]
+        public IActionResult CancelBooking(int sessionId, int memberId)
+        {
+            ViewBag.SessionId = sessionId;
+            ViewBag.MemberId = memberId;
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ConfirmCancelBooking(int sessionId, int memberId)
+        {
+            var result = await _bookingService.CancelBookingAsync(sessionId, memberId);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+
+                return RedirectToAction(nameof(ViewMembers), new
+                {
+                    sessionId,
+                    status = "Upcoming"
+                });
+            }
+
+            TempData["SuccessMessage"] = "Booking Cancelled Successfully";
+
+            return RedirectToAction(nameof(ViewMembers), new
+            {
+                sessionId,
+                status = "Upcoming"
+            });
+        }
     }
 }

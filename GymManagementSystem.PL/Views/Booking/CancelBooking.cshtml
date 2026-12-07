@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Cancel Booking";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card p-5 shadow text-center">
+
+                <p class="fs-3 text-primary-color mb-4">
+                    Are you sure you want to cancel this booking?
+                </p>
+
+                <div class="alert alert-warning text-start" role="alert">
+                    <strong>Warning!</strong>
+                    This action will cancel the member's booking for this session.
+                </div>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div id="Alert" class="alert alert-danger mb-3" role="alert">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <form asp-action="ConfirmCancelBooking"
+                      method="post"
+                      asp-route-sessionId="@ViewBag.SessionId"
+                      asp-route-memberId="@ViewBag.MemberId"
+                      class="mt-4">
+
+                    <div class="buttons d-flex justify-content-between gap-3">
+
+                        <a asp-action="ViewMembers"
+                           asp-route-sessionId="@ViewBag.SessionId"
+                           asp-route-status="Upcoming"
+                           class="btn-outline flex-fill">
+                            Back
+                        </a>
+
+                        <button type="submit" class="btn-fill flex-fill">
+                            Confirm
+                        </button>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Alert.cshtml" />
+}

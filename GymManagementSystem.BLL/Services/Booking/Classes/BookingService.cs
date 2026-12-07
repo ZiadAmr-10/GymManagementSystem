@@ -146,5 +146,46 @@ namespace GymManagementSystem.BLL.Services.Booking.Classes
                 return Result.Fail("Internal Server error");
             }
         }
+       public async Task<Result> CancelBookingAsync(int sessionId, int memberId, CancellationToken ct = default)
+        {
+            try
+            {
+                if (sessionId <= 0)
+                    return Result.Fail("Invalid Session ID");
+
+                if (memberId <= 0)
+                    return Result.Fail("Invalid Member ID");
+
+                var session = await _unitOfWork.sessionRepository.GetByIdAsync(sessionId);
+
+                if (session == null)
+                    return Result.NotFound("Session Not Found");
+
+                if (session.EndDate <= DateTime.Now)
+                    return Result.Fail("Session Already Ended");
+
+                if (session.StartDate <= DateTime.Now)
+                    return Result.Fail("Session Already Started");
+
+                var booking = await _unitOfWork.bookingRepository.GetBookingAsync(sessionId, memberId);
+               
+
+                if (booking == null)
+                    return Result.NotFound("Booking Not Found");
+
+                await  _unitOfWork.bookingRepository.DeleteAsync(booking);
+
+                var result = await _unitOfWork.SaveChangesAsync() > 0;
+
+                if (result)
+                    return Result.OK();
+
+                return Result.Fail("Failed to cancel booking");
+            }
+            catch
+            {
+                return Result.Fail("Internal Server error");
+            }
+        }
     }
 }

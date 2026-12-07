@@ -22,5 +22,9 @@ namespace GymManagementSystem.DAL.Repositories.Classes
                                     .Where(ms => ms.MemberId == memberId)
                                     .ToListAsync(ct);
         }
+        public async Task<MemberSession?> GetBookingAsync(int sessionId, int memberId)
+        {
+            return await _dbContext.MemberSessions.FirstOrDefaultAsync(b => b.SessionId == sessionId && b.MemberId == memberId);
+        }
     }
 }
