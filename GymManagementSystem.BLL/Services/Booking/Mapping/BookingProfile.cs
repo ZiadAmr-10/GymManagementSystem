@@ -19,7 +19,10 @@ namespace GymManagementSystem.BLL.Services.Booking.Mapping
                       .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.Member.Phone))
                       .ForMember(dest => dest.Photo, opt => opt.MapFrom(src => src.Member.Photo))
                       .ForMember(dest => dest.BookingDate, opt => opt.MapFrom(src => src.CreatedAt));
-               
+
+            CreateMap<CreateBookingViewModel, MemberSession>()
+                        .ForMember(dest => dest.SessionId, opt => opt.MapFrom(src => src.SessionId))
+                        .ForMember(dest => dest.MemberId, opt => opt.MapFrom(src => src.MemberId));
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using GymManagementSystem.BLL.Services.Booking.Interfaces;
 using GymManagementSystem.BLL.Services.Booking.ViewModels;
+using GymManagementSystem.BLL.Services.MemberShips.ViewModels;
 using GymManagementSystem.BLL.Services.Sessions.ViewModels;
 using GymManagementSystem.DAL.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
@@ -57,6 +58,92 @@ namespace GymManagementSystem.BLL.Services.Booking.Classes
             catch
             {
                 return Result<IEnumerable<MemberForSessionViewModel>>.Fail("Internal server error");
+            }
+        }
+        public async Task<Result<IEnumerable<MemberSelectViewModel>>> GetMembersForBookingDropdownAsync(int sessionId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (sessionId <= 0)
+                    return Result<IEnumerable<MemberSelectViewModel>>.Fail("Invalid Session ID");
+
+                var session = await _unitOfWork.sessionRepository.GetSessionWithTrainerAndCategoryAsync(sessionId);
+                if (session == null)
+                    return Result<IEnumerable<MemberSelectViewModel>>.NotFound("Session Not Found");
+                
+                var bookings = await _unitOfWork.bookingRepository.GetMemberSessionsBySessionIdAsync(sessionId,cancellationToken);
+                var bookedMemberIds = bookings.Select(x => x.MemberId).ToList();
+
+                var activeMemberships = await _unitOfWork.memberShipRepository.GetAllMemberShipsWithMembersAndPlansAsync(m => m.EndDate > DateTime.Now && m.CreatedAt <= DateTime.Now,cancellationToken);
+
+                var availableMembers = activeMemberships.Where(m => !bookedMemberIds.Contains(m.MemberId)).Select(m => m.Member);
+
+                var result = _mapper.Map<IEnumerable<MemberSelectViewModel>>(availableMembers);
+
+                return Result<IEnumerable<MemberSelectViewModel>>.OK(result);
+            }
+            catch
+            {
+                return Result<IEnumerable<MemberSelectViewModel>>.Fail("Internal server error");
+            }
+        }
+
+        public async Task<Result> CreateBookingAsync(CreateBookingViewModel model, CancellationToken ct = default)
+        {
+            try
+            {
+                if (model == null)
+                    return Result.Fail("Fail to add MemberSession");
+
+                if (model.SessionId <= 0)
+                    return Result.Fail("Invalid Session ID");
+                if (model.MemberId <= 0)
+                    return Result.Fail("Invalid Member ID");
+
+                var session = await _unitOfWork.sessionRepository.GetByIdAsync(model.SessionId);
+                if (session == null)
+                    return Result.NotFound("Session Not Found");
+
+                var member= await _unitOfWork.memberRepository.GetByIdAsync(model.MemberId);
+                if (member == null)
+                    return Result.NotFound("Member Not Found");
+
+                if (session.EndDate < DateTime.Now)
+                    return Result.Fail("Session Ended");
+
+                if (session.StartDate <= DateTime.Now)
+                    return Result.Fail("Session Already Started");
+
+                var IsActtiveMebership = await _unitOfWork.memberShipRepository.AnyAsync(m => m.MemberId == model.MemberId && m.EndDate > DateTime.Now && m.CreatedAt <= DateTime.Now, ct);
+                if (!IsActtiveMebership)
+                    return Result.Fail("MemberShip Expired");
+
+                var isBooked = await _unitOfWork.bookingRepository.AnyAsync(b => b.SessionId == model.SessionId && b.MemberId == model.MemberId);
+                if (isBooked)
+                    return Result.Fail("Member Already Booked");
+
+                var memberBookings = await _unitOfWork.bookingRepository.GetMemberBookingsWithSessionsAsync(model.MemberId, ct);
+                var hasConflict = memberBookings.Any(b => b.Session.StartDate < session.EndDate && b.Session.EndDate > session.StartDate);
+                if (hasConflict)
+                    return Result.Fail("Member Has Another Session At The Same Time");
+
+                var bookedSessions = await _unitOfWork.sessionRepository.GetCountOfBookedSlotsAsync(model.SessionId);
+                if (bookedSessions >= session.Capacity)
+                    return Result.Fail("Session Capacity is Full");
+
+                var memberSession = _mapper.Map<MemberSession>(model);
+                await _unitOfWork.bookingRepository.AddAsync(memberSession);
+                var result =  await _unitOfWork.SaveChangesAsync() > 0;
+
+                if (result)
+                    return Result.OK();
+
+                return Result.Fail("Failed to add booking");
+
+            }
+            catch
+            {
+                return Result.Fail("Internal Server error");
             }
         }
     }

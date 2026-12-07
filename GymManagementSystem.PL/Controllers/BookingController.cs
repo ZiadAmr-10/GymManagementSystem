@@ -1,5 +1,7 @@
 ﻿using GymManagementSystem.BLL.Services.Booking.Interfaces;
+using GymManagementSystem.BLL.Services.Booking.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystem.PL.Controllers
 {
@@ -29,6 +31,46 @@ namespace GymManagementSystem.PL.Controllers
             ViewBag.SessionStatus = status;
 
             return View(result.Value);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateBooking(int sessionId)
+        {
+            var result = await _bookingService.GetMembersForBookingDropdownAsync(sessionId);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+                return RedirectToAction(nameof(Index));
+            }
+
+            var model = new CreateBookingViewModel
+            {
+                SessionId = sessionId
+            };
+
+            ViewBag.Members = new SelectList(result.Value, "Id", "Name");
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateBooking(CreateBookingViewModel model)
+        {
+            var result = await _bookingService.CreateBookingAsync(model);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+                return RedirectToAction(nameof(CreateBooking), new { sessionId = model.SessionId });
+            }
+
+            TempData["SuccessMessage"] = "Booking Created Successfully";
+            return RedirectToAction(nameof(ViewMembers), new
+            {
+                sessionId = model.SessionId,
+                status = "Upcoming"
+            });
         }
     }
 }

@@ -14,5 +14,13 @@ namespace GymManagementSystem.DAL.Repositories.Classes
         public async Task<IEnumerable<MemberSession>> GetMemberSessionsBySessionIdAsync(int sessionId, CancellationToken ct = default)
             => await _dbContext.MemberSessions.AsNoTracking()
               .Include(m => m.Member).Where(s => s.SessionId == sessionId).ToListAsync(ct);
+        public async Task<IEnumerable<MemberSession>> GetMemberBookingsWithSessionsAsync( int memberId, CancellationToken ct = default)
+        {
+            return await _dbContext.MemberSessions
+                                    .AsNoTracking()
+                                    .Include(ms => ms.Session)
+                                    .Where(ms => ms.MemberId == memberId)
+                                    .ToListAsync(ct);
+        }
     }
 }
