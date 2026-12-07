@@ -106,5 +106,21 @@ namespace GymManagementSystem.PL.Controllers
                 status = "Upcoming"
             });
         }
+        [HttpPost]
+        public async Task<IActionResult> MarkAttendance(int sessionId, int memberId)
+        {
+            var result = await _bookingService.MarkAttendanceAsync(memberId, sessionId);
+
+            if (!result.Success)
+                TempData["ErrorMessage"] = result.Error;
+            else
+                TempData["SuccessMessage"] = "Attendance Marked Successfully";
+
+            return RedirectToAction(nameof(ViewMembers), new
+            {
+                sessionId,
+                status = "Completed"
+            });
+        }
     }
 }

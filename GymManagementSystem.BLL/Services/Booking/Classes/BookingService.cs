@@ -187,5 +187,47 @@ namespace GymManagementSystem.BLL.Services.Booking.Classes
                 return Result.Fail("Internal Server error");
             }
         }
+        public async Task<Result> MarkAttendanceAsync(int memberId, int sessionId, CancellationToken ct = default)
+        {
+            try
+            {
+                if (memberId <= 0)
+                    return Result.Fail("Invalid Member ID");
+
+                if (sessionId <= 0)
+                    return Result.Fail("Invalid Session ID");
+
+                var session = await _unitOfWork.sessionRepository.GetByIdAsync(sessionId);
+
+                if (session == null)
+                    return Result.NotFound("Session Not Found");
+
+                if (session.EndDate > DateTime.Now)
+                    return Result.Fail("Attendance Can Only Be Marked For Completed Sessions");
+
+                var booking = await _unitOfWork.bookingRepository.GetBookingAsync(sessionId, memberId);
+
+                if (booking == null)
+                    return Result.NotFound("Booking Not Found");
+
+                if (booking.IsAttended)
+                    return Result.Fail("Attendance Already Marked");
+
+                booking.IsAttended = true;
+
+                await _unitOfWork.bookingRepository.UpdateAsync(booking);
+
+                var result = await _unitOfWork.SaveChangesAsync() > 0;
+
+                if (result)
+                    return Result.OK();
+
+                return Result.Fail("Failed To Mark Attendance");
+            }
+            catch
+            {
+                return Result.Fail("Internal Server Error");
+            }
+        }
     }
 }

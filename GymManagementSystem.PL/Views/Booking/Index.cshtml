@@ -1,9 +1,14 @@
 ﻿@model IEnumerable<SessionViewModel>
-
 @{
     ViewData["Title"] = "Training Schedule";
 
     var sessions = Model?.ToList() ?? new List<SessionViewModel>();
+
+    var activeTab = Context.Request.Query["status"].ToString();
+
+    var isUpcomingTab = string.IsNullOrEmpty(activeTab) || activeTab == "Upcoming";
+    var isOngoingTab = activeTab == "Ongoing";
+    var isCompletedTab = activeTab == "Completed";
 
     var upcomingSessions = sessions
         .Where(s => s.Status == "Upcoming")
@@ -63,14 +68,14 @@
     <ul class="nav nav-tabs mb-4" id="scheduleTabs" role="tablist">
 
         <li class="nav-item" role="presentation">
-            <button class="nav-link active"
+            <button class="nav-link @(isUpcomingTab ? "active" : "")"
                     id="upcoming-tab"
                     data-bs-toggle="tab"
                     data-bs-target="#upcoming"
                     type="button"
                     role="tab"
                     aria-controls="upcoming"
-                    aria-selected="true">
+                    aria-selected="@(isUpcomingTab ? "true" : "false")">
                 <i class="bi bi-calendar-event me-2"></i>
                 Upcoming
                 <span class="badge bg-primary ms-1">@upcomingSessions.Count</span>
@@ -78,14 +83,14 @@
         </li>
 
         <li class="nav-item" role="presentation">
-            <button class="nav-link"
+            <button class="nav-link @(isOngoingTab ? "active" : "")"
                     id="ongoing-tab"
                     data-bs-toggle="tab"
                     data-bs-target="#ongoing"
                     type="button"
                     role="tab"
                     aria-controls="ongoing"
-                    aria-selected="false">
+                    aria-selected="@(isOngoingTab ? "true" : "false")">
                 <i class="bi bi-play-circle me-2"></i>
                 Ongoing
                 <span class="badge bg-success ms-1">@ongoingSessions.Count</span>
@@ -93,14 +98,14 @@
         </li>
 
         <li class="nav-item" role="presentation">
-            <button class="nav-link"
+            <button class="nav-link @(isCompletedTab ? "active" : "")"
                     id="completed-tab"
                     data-bs-toggle="tab"
                     data-bs-target="#completed"
                     type="button"
                     role="tab"
                     aria-controls="completed"
-                    aria-selected="false">
+                    aria-selected="@(isCompletedTab ? "true" : "false")">
                 <i class="bi bi-check-circle me-2"></i>
                 Completed
                 <span class="badge bg-secondary ms-1">@completedSessions.Count</span>
@@ -112,7 +117,7 @@
     <div class="tab-content" id="scheduleTabsContent">
 
         @* ==================== UPCOMING ==================== *@
-        <div class="tab-pane fade show active"
+        <div class="tab-pane fade @(isUpcomingTab ? "show active" : "")"
              id="upcoming"
              role="tabpanel"
              aria-labelledby="upcoming-tab">
@@ -226,7 +231,7 @@
         </div>
 
         @* ==================== ONGOING ==================== *@
-        <div class="tab-pane fade"
+        <div class="tab-pane fade @(isOngoingTab ? "show active" : "")"
              id="ongoing"
              role="tabpanel"
              aria-labelledby="ongoing-tab">
@@ -332,7 +337,7 @@
         </div>
 
         @* ==================== COMPLETED ==================== *@
-        <div class="tab-pane fade"
+        <div class="tab-pane fade @(isCompletedTab ? "show active" : "")"
              id="completed"
              role="tabpanel"
              aria-labelledby="completed-tab">

@@ -12,5 +12,6 @@ namespace GymManagementSystem.BLL.Services.Booking.Interfaces
         Task<Result<IEnumerable<MemberSelectViewModel>>> GetMembersForBookingDropdownAsync(int sessionId,CancellationToken cancellationToken = default);
         Task<Result> CreateBookingAsync(CreateBookingViewModel model, CancellationToken cancellationToken = default);
         Task<Result> CancelBookingAsync(int sessionId, int memberId, CancellationToken ct = default);
+        Task<Result> MarkAttendanceAsync(int memberId, int sessionId, CancellationToken ct = default);
     }
 }

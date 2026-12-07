@@ -43,6 +43,7 @@
 
             <a asp-controller="Booking"
                asp-action="Index"
+               asp-route-status="@status"
                class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>
                 Back to Schedule
@@ -177,14 +178,10 @@
                                                            name="sessionId"
                                                            value="@sessionId" />
 
-                                                    <input type="hidden"
-                                                           name="isAttended"
-                                                           value="true" />
-
                                                     <button type="submit"
-                                                            class="btn btn-sm btn-outline-secondary">
+                                                            class="btn btn-sm btn-outline-success">
                                                         <i class="bi bi-check-circle me-1"></i>
-                                                        Not Attended
+                                                        Mark as Attended
                                                     </button>
                                                 </form>
                                             }
