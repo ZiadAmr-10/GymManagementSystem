@@ -13,9 +13,19 @@ namespace GymManagementSystem.BLL.Services.Members.MemberValidations
             _memberRepository = memberRepository;
 
             RuleFor(x => x.PhotoFile)
+                   .Cascade(CascadeMode.Stop)
                    .NotNull()
-                   .WithMessage("Photo Is Required!")
+                       .WithMessage("Photo Is Required!")
+                   .Must(file => file.Length <= 5 * 1024 * 1024)
+                       .WithMessage("Photo size must not exceed 5 MB.")
+                   .Must(file => new[] { ".jpg", ".jpeg", ".png" }
+                       .Contains(Path.GetExtension(file.FileName).ToLowerInvariant()))
+                       .WithMessage("Only JPG, JPEG, and PNG files are allowed.")
+                   .Must(file => new[] { "image/jpeg", "image/png" }
+                       .Contains(file.ContentType))
+                       .WithMessage("Invalid image format.")
                    .WithName("Profile Photo");
+
             
             RuleFor(x => x.Name)
                    .Cascade(CascadeMode.Stop) //// Stops executing the remaining validation rules for this property when one rule fails.
