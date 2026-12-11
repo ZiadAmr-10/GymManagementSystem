@@ -1,8 +1,10 @@
 ﻿using GymManagementSystem.DAL.Models.Enums;
+using Microsoft.AspNetCore.Http;
 namespace GymManagementSystem.BLL.Services.Members.ViewModels;
 
 public class CreateMemberViewModel
 {
+    public IFormFile PhotoFile { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string Email { get; set; } = default!;
     public string Phone { get; set; } = default!;

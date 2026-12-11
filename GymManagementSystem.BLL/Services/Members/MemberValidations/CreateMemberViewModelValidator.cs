@@ -12,6 +12,11 @@ namespace GymManagementSystem.BLL.Services.Members.MemberValidations
         {
             _memberRepository = memberRepository;
 
+            RuleFor(x => x.PhotoFile)
+                   .NotNull()
+                   .WithMessage("Photo Is Required!")
+                   .WithName("Profile Photo");
+            
             RuleFor(x => x.Name)
                    .Cascade(CascadeMode.Stop) //// Stops executing the remaining validation rules for this property when one rule fails.
                    .NotEmpty()
