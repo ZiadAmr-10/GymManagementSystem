@@ -1,4 +1,6 @@
 using FluentValidation;
+using GymManagementSystem.BLL.Services.Analytics.Classes;
+using GymManagementSystem.BLL.Services.Analytics.Interfaces;
 using GymManagementSystem.BLL.Services.Booking.Classes;
 using GymManagementSystem.BLL.Services.Booking.Interfaces;
 using GymManagementSystem.BLL.Services.Booking.Mapping;
@@ -51,6 +53,7 @@ namespace GymManagementSystem.PL
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
             builder.Services.AddScoped<IBookingService, BookingService>();
             builder.Services.AddScoped<IBookingRepository,BookingRepository>();
+            builder.Services.AddScoped<IAnalyticService,AnalyticService>();
             #endregion
             #region FluentValidatorScope
             builder.Services.AddValidatorsFromAssemblyContaining<CreateMemberViewModelValidator>();

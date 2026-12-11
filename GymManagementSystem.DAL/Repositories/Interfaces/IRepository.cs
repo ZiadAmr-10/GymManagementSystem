@@ -11,4 +11,5 @@ public interface IRepository<TEntity> where TEntity : BaseEntity, new()  // Requ
     public Task UpdateAsync(TEntity entity);
     public Task DeleteAsync(TEntity entity);
     public Task<bool> AnyAsync(Expression<Func<TEntity,bool>> expression,CancellationToken cancellationToken = default);
+    Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default);
 }

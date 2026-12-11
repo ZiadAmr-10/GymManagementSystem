@@ -45,4 +45,8 @@ public class Repository<TEntity> : IRepository<TEntity> where TEntity : BaseEnti
     {
         return await _set.AnyAsync(expression, cancellationToken);
     }
+    public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default)
+        => predicate is null
+            ? await _set.AsNoTracking().CountAsync(ct)
+            : await _set.AsNoTracking().CountAsync(predicate, ct);
 }
