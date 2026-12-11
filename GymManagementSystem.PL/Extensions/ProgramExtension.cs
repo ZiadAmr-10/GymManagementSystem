@@ -1,0 +1,25 @@
+﻿using GymManagementSystem.DAL.Data.Context;
+using GymManagementSystem.DAL.DataSeed;
+using Microsoft.EntityFrameworkCore;
+
+namespace GymManagementSystem.PL.Extensions
+{
+    public static class ProgramExtension
+    {
+        public static async Task SeedDataAndApplyPendingMigrations(this WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+
+            var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+            var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+            if (pendingMigrations.Any())
+                await dbContext.Database.MigrateAsync();
+
+            var seedFolderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "SeedData", "PlanModel");
+
+            await PlanDataSeeding.SeedAsync(dbContext, seedFolderPath, logger);
+        }
+    }
+}

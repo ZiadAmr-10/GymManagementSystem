@@ -20,12 +20,13 @@ using GymManagementSystem.BLL.Services.Trainers.TrainerValidations;
 using GymManagementSystem.DAL.Data.Context;
 using GymManagementSystem.DAL.Repositories.Classes;
 using GymManagementSystem.DAL.Repositories.Interfaces;
+using GymManagementSystem.PL.Extensions;
 using Microsoft.EntityFrameworkCore;
 namespace GymManagementSystem.PL
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -35,49 +36,36 @@ namespace GymManagementSystem.PL
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+            #region DependencyContainer
             builder.Services.AddScoped<IPlanRepository,PlanRepository>();
-
             builder.Services.AddScoped(typeof(IRepository<>),typeof(Repository<>));
-
             builder.Services.AddScoped<IMemberService, MemberService>();
-
-            builder.Services.AddValidatorsFromAssemblyContaining<CreateMemberViewModelValidator>();
-
-            builder.Services.AddValidatorsFromAssemblyContaining<CreateTrainerViewModelValidator>();
-
             builder.Services.AddScoped<IMemberRepository, MemberRepository>(); 
-
             builder.Services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
-
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
-
             builder.Services.AddScoped<ISessionService,SessionService>();
-
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
             builder.Services.AddScoped<ITrainerService,TrainerService>();
-
             builder.Services.AddScoped<IPlanService, PlanService>();
-
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+            builder.Services.AddScoped<IBookingService, BookingService>();
+            builder.Services.AddScoped<IBookingRepository,BookingRepository>();
+            #endregion
+            #region FluentValidatorScope
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateMemberViewModelValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateTrainerViewModelValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateSessionValidator>();
+            #endregion
             builder.Services.AddAutoMapper(x =>
             {
                 x.AddProfile(new SessionProfile());
                 x.AddProfile(new MemberShipProfile());
                 x.AddProfile(new BookingProfile());
             });
-
-            builder.Services.AddValidatorsFromAssemblyContaining<CreateSessionValidator>();
-
-            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
-
-            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
-
-            builder.Services.AddScoped<IBookingService, BookingService>();
-
-            builder.Services.AddScoped<IBookingRepository,BookingRepository>();
-
-
             var app = builder.Build();
+
+            await app.SeedDataAndApplyPendingMigrations();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
