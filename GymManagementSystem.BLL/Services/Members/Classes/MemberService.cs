@@ -96,7 +96,7 @@ public class MemberService : IMemberService
                 return Result<MemberDetailsViewModel>.NotFound("Not found member");
 
             var model = new MemberDetailsViewModel()
-            {
+            {   Id = member.Id,
                 Email = member.Email,
                 Gender = member.Gender.ToString(),
                 Name = member.Name,

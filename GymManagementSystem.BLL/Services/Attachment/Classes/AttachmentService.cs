@@ -38,7 +38,7 @@ namespace GymManagementSystem.BLL.Services.Attachment.Classes
             Directory.CreateDirectory(uplodedFolder);
 
             var storedFileName = $"{Guid.NewGuid()}{extention}";
-            var filePath=Path.Combine(uplodedFolder, storedFileName);
+            var filePath = Path.Combine(uplodedFolder, storedFileName);
 
             try
             {
@@ -50,6 +50,71 @@ namespace GymManagementSystem.BLL.Services.Attachment.Classes
             {
                 logger.LogError($"Faild to upload file {fileName}");
                 return Result<string?>.Fail("Internal Server Error");
+            }
+        }
+
+        public Result DeleteAsync(string fileName, string FolderName)
+        {
+            try
+            {
+                var fullPath = Path.Combine(_env.ContentRootPath, FolderName, fileName);
+
+                if (!File.Exists(fullPath))
+                {
+                    logger.LogWarning($"File {fileName} was not found in folder {FolderName}");
+                    return Result.Fail($"File '{fileName}' was not found in '{FolderName}'.");
+                }
+
+                File.Delete(fullPath);
+
+                logger.LogInformation($"File {fileName} was deleted successfully from folder {FolderName}");
+                return Result.OK();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Failed to delete file {fileName} from folder {FolderName}");
+                return Result.Fail("An error occurred while deleting the file.");
+            }
+        }
+        public record FileResponse(Stream Stream, string ContentType);
+        public  Result<FileResponse?> GetFile(string fileName, string folderName)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(folderName))
+                {
+                    logger.LogWarning("File name or folder name is empty");
+                    return Result<FileResponse?>.Fail("File name and folder name are required.");
+                }
+
+                var fullPath = Path.Combine(_env.ContentRootPath, folderName, fileName);
+
+                if (!File.Exists(fullPath))
+                {
+                    logger.LogWarning("File {FileName} was not found in folder {FolderName}", fileName, folderName);
+                    return Result<FileResponse?>.Fail($"File '{fileName}' was not found in '{folderName}'.");
+                }
+                var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+
+                var extension = Path.GetExtension(fullPath).ToLowerInvariant();
+
+                var contentType = extension switch
+                {
+                    ".png" => "image/png",
+                    ".jpg" or ".jpeg" => "image/jpeg",
+                    ".gif" => "image/gif",
+                    _ => "application/octet-stream"
+                };
+
+                logger.LogInformation("File {FileName} was read successfully from folder {FolderName}", fileName, folderName);
+                return Result<FileResponse?>.OK(new FileResponse(stream, contentType));
+            }
+            catch (Exception ex)
+            {
+                {
+                    logger.LogError(ex, "Failed to read file {FileName} from folder {FolderName}", fileName, folderName);
+                    return Result<FileResponse?>.Fail("An error occurred while reading the file.");
+                }
             }
         }
     }

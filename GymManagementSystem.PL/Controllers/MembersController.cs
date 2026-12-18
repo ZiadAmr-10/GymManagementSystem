@@ -1,7 +1,8 @@
-﻿using GymManagementSystem.BLL.Services.Members.Intefaces;
+﻿using FluentValidation;
+using GymManagementSystem.BLL.Services.Attachment.Interfaces;
+using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.Members.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using FluentValidation;
 
 namespace GymManagementSystem.PL.Controllers;
 
@@ -10,12 +11,14 @@ public class MembersController : Controller
     private readonly IMemberService _memberService;
     private readonly IValidator<CreateMemberViewModel> _validator;
     private readonly IValidator<MemberToUpdateViewModel> _updateValidator;
+    private readonly IAttachmentService _attachmentService;
 
-    public MembersController(IMemberService memberService, IValidator<CreateMemberViewModel> validator, IValidator<MemberToUpdateViewModel> updateValidator)
+    public MembersController(IMemberService memberService, IValidator<CreateMemberViewModel> validator, IValidator<MemberToUpdateViewModel> updateValidator, IAttachmentService attachmentService)
     {
         _memberService = memberService;
         _validator = validator;
         _updateValidator = updateValidator;
+        _attachmentService = attachmentService;
     }
     public async Task<IActionResult> Index()
     {
@@ -59,6 +62,20 @@ public class MembersController : Controller
 
             return View(nameof(Create), model);
         }
+    }
+    public async Task<IActionResult> Picture(int Id)
+    {
+        var result = await _memberService.GetMemberAsync(Id);
+
+        if (!result.Success || string.IsNullOrWhiteSpace(result.Value?.Photo))
+            return NotFound();
+
+        var file = _attachmentService.GetFile(result.Value.Photo, "MemberPhotos");
+
+        if (!file.Success || file.Value == null)
+            return NotFound();
+
+        return File(file.Value.Stream, file.Value.ContentType);
     }
     public async Task<IActionResult> Details(int? id)
     {
