@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.Services.Members.Intefaces;
+﻿using GymManagementSystem.BLL.Services.Attachment.Interfaces;
+using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.Members.ViewModels;
 using GymManagementSystem.DAL.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
@@ -9,17 +10,21 @@ namespace GymManagementSystem.BLL.Services.Members.Classes;
 public class MemberService : IMemberService
 {
     private readonly IUnitOfWork _unitOfWork;
-    public MemberService(IUnitOfWork unitOfWork)
+    private readonly IAttachmentService attachmentService;
+    public MemberService(IUnitOfWork unitOfWork, IAttachmentService attachmentService)
     {
         _unitOfWork = unitOfWork;
+        this.attachmentService = attachmentService;
     }
 
     public async Task<Result> AddMemberAsync(CreateMemberViewModel model)
     {
         try
         {
+            var PhotoName = await attachmentService.UploadAsync(model.PhotoFile.OpenReadStream(),model.PhotoFile.FileName,"MemberPhotos");
             var member = new Member()
             {
+                Photo = PhotoName.Value,
                 Name = model.Name,
                 Email = model.Email,
                 DateOfBirth = model.DateOfBirth.Value,
