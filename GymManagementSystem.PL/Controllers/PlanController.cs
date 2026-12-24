@@ -1,10 +1,14 @@
 ﻿using FluentValidation;
 using GymManagementSystem.BLL.Services.Plans.Interfaces;
 using GymManagementSystem.BLL.Services.Plans.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace GymManagementSystem.PL.Controllers;
+
+[Authorize]
 public class PlanController : Controller
 {
+
     private readonly IPlanService _planService;
     private readonly IValidator<PlanToUpdateViewModel> _validator;
 

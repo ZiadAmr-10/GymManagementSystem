@@ -65,7 +65,7 @@ namespace GymManagementSystem.DAL.DataSeed
                     logger.LogError("Failed to create user MainAdmin");
 
                     var Admin = new ApplicationUser()
-                    {
+                    {   
                         FirstName = "Ahmed",
                         LastName = "Omar",
                         Email = "AhmedOmar@gmail.com.",

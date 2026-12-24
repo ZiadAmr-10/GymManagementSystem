@@ -1,9 +1,11 @@
 ﻿using FluentValidation;
 using GymManagementSystem.BLL.Services.Trainers.Interface;
 using GymManagementSystem.BLL.Services.Trainers.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace GymManagementSystem.PL.Controllers;
 
+[Authorize]
 public class TrainersController : Controller
 {
     private readonly ITrainerService _trainerService;

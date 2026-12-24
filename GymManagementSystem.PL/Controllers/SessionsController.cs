@@ -2,11 +2,13 @@
 using GymManagementSystem.BLL.Services.Sessions.Interfaces;
 using GymManagementSystem.BLL.Services.Sessions.ViewModels;
 using GymManagementSystem.DAL.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystem.PL.Controllers
 {
+    [Authorize]
     public class SessionsController: Controller
     {
         private readonly ISessionService _sessionService;

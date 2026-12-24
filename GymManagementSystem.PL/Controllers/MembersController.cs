@@ -2,10 +2,12 @@
 using GymManagementSystem.BLL.Services.Attachment.Interfaces;
 using GymManagementSystem.BLL.Services.Members.Intefaces;
 using GymManagementSystem.BLL.Services.Members.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystem.PL.Controllers;
 
+[Authorize]
 public class MembersController : Controller
 {
     private readonly IMemberService _memberService;
