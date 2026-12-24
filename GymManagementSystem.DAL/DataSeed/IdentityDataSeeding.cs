@@ -46,7 +46,7 @@ namespace GymManagementSystem.DAL.DataSeed
                     {
                         FirstName = "Ziad",
                         LastName = "Amr",
-                        Email = "ZiadAmr@gmial.com",
+                        Email = "ZiadAmr@gmail.com.",
                         UserName = "ZiadAmr",
                         PhoneNumber = "01234567890"
                     };
@@ -68,7 +68,7 @@ namespace GymManagementSystem.DAL.DataSeed
                     {
                         FirstName = "Ahmed",
                         LastName = "Omar",
-                        Email = "AhmedOmar@gmial.com",
+                        Email = "AhmedOmar@gmail.com.",
                         UserName = "AhmedOmar",
                         PhoneNumber = "01234567800"
                     };
