@@ -6,4 +6,16 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\GymManagementSystem.DAL\GymManagementSystem.DAL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
+    <PackageReference Include="FluentValidation" Version="9.5.4" />
+  </ItemGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.ASPNetCore.App" />
+	</ItemGroup>
+
 </Project>
