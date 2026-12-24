@@ -1,5 +1,6 @@
 ﻿using GymManagementSystem.BLL.Services.Account.AccountViewModels;
 using GymManagementSystem.DAL.Applications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,6 +56,21 @@ namespace GymManagementSystem.PL.Controllers
             }
 
 
+        }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await signInManager.SignOutAsync();
+
+            return RedirectToAction(nameof(Login));
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
     }
 }

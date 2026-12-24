@@ -85,15 +85,17 @@
                                         Schedule
                                     </a>
                                 </li>
-
-                            <li class="nav-item">
-                                <form href="\Account\Logout" method="post" class="d-inline">
-                                    <button type="submit"
-                                            class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                                        Logout
-                                    </button>
-                                </form>
-                            </li>
+                                <li class="nav-item">
+                                    <form asp-controller="Account"
+                                          asp-action="Logout"
+                                          method="post"
+                                          class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
+                                            Logout
+                                        </button>
+                                    </form>
+                                </li>
                         </ul>
                     </div>
                 </div>
