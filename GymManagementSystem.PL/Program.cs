@@ -21,10 +21,12 @@ using GymManagementSystem.BLL.Services.Sessions.SessionValidations;
 using GymManagementSystem.BLL.Services.Trainers.Classes;
 using GymManagementSystem.BLL.Services.Trainers.Interface;
 using GymManagementSystem.BLL.Services.Trainers.TrainerValidations;
+using GymManagementSystem.DAL.Applications;
 using GymManagementSystem.DAL.Data.Context;
 using GymManagementSystem.DAL.Repositories.Classes;
 using GymManagementSystem.DAL.Repositories.Interfaces;
 using GymManagementSystem.PL.Extensions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 namespace GymManagementSystem.PL
 {
@@ -57,6 +59,21 @@ namespace GymManagementSystem.PL
             builder.Services.AddScoped<IBookingRepository,BookingRepository>();
             builder.Services.AddScoped<IAnalyticService,AnalyticService>();
             builder.Services.AddScoped<IAttachmentService,AttachmentService>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(conf =>
+            {
+                conf.Password.RequireLowercase = true;
+                conf.Password.RequireUppercase = true;
+                conf.Password.RequiredLength = 6;
+                conf.User.RequireUniqueEmail = true;
+                conf.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(2);
+                conf.Lockout.MaxFailedAccessAttempts = 5; 
+            })
+            .AddEntityFrameworkStores<GymDbContext>();
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                  options.LoginPath = "/Account/Login";
+                  options.AccessDeniedPath = "/Account/AccessDenied";
+            });
             #endregion
             #region FluentValidatorScope
             builder.Services.AddValidatorsFromAssemblyContaining<CreateMemberViewModelValidator>();
